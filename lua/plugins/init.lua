@@ -106,6 +106,7 @@ return {
   -- Cursor animado con estela + partículas (config "Fire Hazard" del README)
   {
     "sphamba/smear-cursor.nvim",
+    enabled = false, -- desactivado: redibujo constante, causa lag
     event = "VeryLazy",
     opts = {
       cursor_color = "#7FFFD4",
@@ -133,6 +134,7 @@ return {
   -- Animaciones al abrir/cerrar ventanas (splits, floats) y al redimensionar
   {
     "echasnovski/mini.animate",
+    enabled = false, -- desactivado: demora fija al abrir/cerrar ventanas
     event = "VeryLazy",
     opts = function()
       local animate = require "mini.animate"
@@ -568,6 +570,37 @@ return {
     },
   },
 
+  -- CodeLens estilo Visual Studio: "N referencias | N implementaciones" arriba de cada
+  -- método/clase, pidiendo los conteos al LSP (roslyn). El autor git no se muestra acá
+  -- porque ya lo da el blame en línea de gitsigns. Color en chadrc.lua (LspLens)
+  {
+    "VidocqH/lsp-lens.nvim",
+    event = "LspAttach",
+    opts = function()
+      local SymbolKind = vim.lsp.protocol.SymbolKind
+      return {
+        enable = true,
+        include_declaration = false, -- no contar la propia declaración como uso
+        sections = {
+          definition = false,
+          references = function(count)
+            return "󰌹 " .. count .. (count == 1 and " referencia" or " referencias")
+          end,
+          implements = function(count)
+            return "󰡱 " .. count .. (count == 1 and " implementación" or " implementaciones")
+          end,
+          git_authors = false,
+        },
+        separator = " | ",
+        target_symbol_kinds = { SymbolKind.Function, SymbolKind.Method, SymbolKind.Interface, SymbolKind.Class },
+        wrapper_symbol_kinds = { SymbolKind.Class, SymbolKind.Struct, SymbolKind.Interface },
+      }
+    end,
+    keys = {
+      { "<leader>ul", "<cmd>LspLensToggle<cr>", desc = "LSP: mostrar/ocultar referencias (lens)" },
+    },
+  },
+
   -- Outline: árbol de la clase (campos, propiedades, métodos) vía LSP documentSymbol
   -- (a la izquierda: la derecha ya la usan nvim-tree y el panel de Claude)
   {
@@ -620,8 +653,19 @@ return {
       },
       attach_mode = "global", -- el panel sigue al buffer activo
       filter_kind = {
-        "Class", "Constructor", "Enum", "Field", "Function",
-        "Interface", "Method", "Module", "Property", "Struct",
+        _ = {
+          "Class", "Constructor", "Enum", "Field", "Function",
+          "Interface", "Method", "Module", "Property", "Struct",
+        },
+        -- en TS/React los componentes y hooks suelen ser `const X = () => ...` (Variable/Constant)
+        typescript = {
+          "Class", "Constructor", "Enum", "Field", "Function", "Interface",
+          "Method", "Module", "Property", "Struct", "Variable", "Constant", "TypeParameter",
+        },
+        typescriptreact = {
+          "Class", "Constructor", "Enum", "Field", "Function", "Interface",
+          "Method", "Module", "Property", "Struct", "Variable", "Constant", "TypeParameter",
+        },
       },
       show_guides = true,
       highlight_on_hover = true,
@@ -673,6 +717,7 @@ return {
         "vim", "lua", "luadoc", "printf", "vimdoc",
         "html", "css",
         "c_sharp", "xml", "json", "razor",
+        "typescript", "tsx", "javascript",
         -- usados por noice (cmdline, hover)
         "markdown", "markdown_inline", "regex", "bash",
       },

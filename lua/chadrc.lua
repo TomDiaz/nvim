@@ -69,6 +69,8 @@ M.base46 = {
 	hl_add = {
 		-- ventanas inactivas: transparentes
 		NormalNC = { bg = "NONE" },
+		-- lsp-lens: conteo de referencias/implementaciones arriba del método, discreto como en VS
+		LspLens = { fg = "light_grey", italic = true },
 	},
 	-- hl_override = {
 	-- 	Comment = { italic = true },
