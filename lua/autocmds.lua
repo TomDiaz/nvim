@@ -12,3 +12,17 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
+
+-- Crea las carpetas que falten al guardar un archivo nuevo (evita E212).
+-- Se ignoran buffers que no son archivos locales (oil://, fugitive://, scp://, etc.).
+vim.api.nvim_create_autocmd("BufWritePre", {
+  callback = function(ev)
+    if ev.match:match "^%w%w+:[\\/][\\/]" then
+      return
+    end
+    local dir = vim.fs.dirname(vim.fn.fnamemodify(ev.file, ":p"))
+    if dir and vim.fn.isdirectory(dir) == 0 then
+      vim.fn.mkdir(dir, "p")
+    end
+  end,
+})
